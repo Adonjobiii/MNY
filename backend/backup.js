@@ -1,14 +1,14 @@
 const { Pool } = require('pg');
 const fs = require('fs');
 
-const pool = new Pool({
-  connectionString: "postgresql://neondb_owner:npg_kYZgXs7pu8Pv@ep-lucky-smoke-apznr9tl-pooler.c-7.us-east-1.aws.neon.tech/neondb?uselibpqcompat=true&sslmode=require",
-  ssl: {
-    rejectUnauthorized: false
-  }
-});
+async function performBackup() {
+  const pool = new Pool({
+    connectionString: "postgresql://neondb_owner:npg_kYZgXs7pu8Pv@ep-lucky-smoke-apznr9tl-pooler.c-7.us-east-1.aws.neon.tech/neondb?uselibpqcompat=true&sslmode=require",
+    ssl: {
+      rejectUnauthorized: false
+    }
+  });
 
-async function backup() {
   try {
     const tables = ['users', 'accounts', 'categories', 'transactions', 'budgets', 'goals', 'investments', 'split_transactions', 'dues', 'debt'];
     const backupData = {};
@@ -30,4 +30,8 @@ async function backup() {
   }
 }
 
-backup();
+if (require.main === module) {
+  performBackup();
+}
+
+module.exports = { performBackup };
