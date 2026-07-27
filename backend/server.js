@@ -447,6 +447,20 @@ getDbConnection().then(database => {
       await checkAndRunRule(26, (dateStr, monthName, day) => ({
         date: dateStr, type: 'Expense', category: 'Subscriptions', description: `Automated YouTube Premium - ${monthName} ${day}`, mode: 'ICICI Bank', amount: 299, status: 'Completed'
       }));
+
+      // Rule 4: ICICI Bank 500 rupees Post Office on 20th
+      if (!(currentYear === 2026 && currentMonth === 6)) { // Skip July 2026
+        await checkAndRunRule(20, (dateStr, monthName, day) => ({
+          date: dateStr, type: 'Expense', category: 'Savings', description: `Automated Post Office Savings - ${monthName} ${day}`, mode: 'ICICI Bank', amount: 500, status: 'Completed'
+        }));
+      }
+
+      // Rule 5: ICICI Bank 1000 rupees Education for Asha on 25th (Except April and May)
+      if (currentMonth !== 3 && currentMonth !== 4 && !(currentYear === 2026 && currentMonth === 6)) { // Skip July 2026
+        await checkAndRunRule(25, (dateStr, monthName, day) => ({
+          date: dateStr, type: 'Expense', category: 'Education', description: `Automated Education (Asha) - ${monthName} ${day}`, toWhom: 'Asha', mode: 'ICICI Bank', amount: 1000, status: 'Completed'
+        }));
+      }
       // Run daily database backup
       await performBackup(db);
     };
