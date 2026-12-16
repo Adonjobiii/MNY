@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Lock, ArrowRight, AlertCircle, ShieldCheck, Fingerprint } from 'lucide-react';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 import { Capacitor } from '@capacitor/core';
@@ -16,21 +16,13 @@ export default function LockScreen({ onUnlock }) {
 
   const isMobile = Capacitor.isNativePlatform();
 
-  useEffect(() => {
-    if (isMobile) {
-      handleNativeBiometricLogin();
-    } else {
-      checkBiometricWeb();
-    }
-  }, [isMobile]);
-
   // ==========================================
   // MOBILE: BIOMETRIC ONLY
   // ==========================================
-  const handleNativeBiometricLogin = async () => {
+  const handleNativeBiometricLogin = useCallback(async () => {
     try {
-      setError('');
       const result = await NativeBiometric.isAvailable();
+      setError('');
       if (!result.isAvailable) {
         setError('Biometric authentication is not set up on this device. Please set up a screen lock/fingerprint in your phone settings.');
         return;
@@ -48,54 +40,12 @@ export default function LockScreen({ onUnlock }) {
       console.log('Biometric verification failed or cancelled', err);
       setError('Biometric verification failed. Please try again.');
     }
-  };
+  }, [onUnlock]);
 
   // ==========================================
   // WEB / PROGRESSIVE ENHANCEMENT
   // ==========================================
-  const checkBiometricWeb = async () => {
-    try {
-      const result = await NativeBiometric.isAvailable();
-      if (result.isAvailable) {
-        setIsBiometricAvailable(true);
-        try {
-          await NativeBiometric.getCredentials({ server: "mny_app" });
-          setHasStoredCredentials(true);
-          handleBiometricLoginWeb();
-        } catch (e) {
-          setHasStoredCredentials(false);
-        }
-      }
-    } catch (error) {
-      console.log('Biometric not available', error);
-    }
-  };
-
-  const handleBiometricLoginWeb = async () => {
-    try {
-      const credentials = await NativeBiometric.getCredentials({ server: "mny_app" });
-      await verifyPassword(credentials.password, true);
-    } catch (error) {
-      console.log('Biometric login failed', error);
-    }
-  };
-
-  const handleEnableBiometricWeb = async () => {
-    try {
-      await NativeBiometric.setCredentials({
-        username: "mny_user",
-        password: successPassword,
-        server: "mny_app"
-      });
-      setShowBiometricPrompt(false);
-      onUnlock(successPassword);
-    } catch (error) {
-      console.error('Failed to save biometric credentials', error);
-      onUnlock(successPassword);
-    }
-  };
-
-  const verifyPassword = async (pwToVerify, isBiometric = false) => {
+  const verifyPassword = useCallback(async (pwToVerify, isBiometric = false) => {
     setIsLoading(true);
     setError('');
     try {
@@ -117,10 +67,63 @@ export default function LockScreen({ onUnlock }) {
       } else {
         setError('Incorrect Master Password');
       }
-    } catch (err) {
+    } catch {
       setError('Could not connect to server to verify password.');
     } finally {
       setIsLoading(false);
+    }
+  }, [hasStoredCredentials, isBiometricAvailable, onUnlock]);
+
+  const handleBiometricLoginWeb = useCallback(async () => {
+    try {
+      const credentials = await NativeBiometric.getCredentials({ server: "mny_app" });
+      await verifyPassword(credentials.password, true);
+    } catch (error) {
+      console.log('Biometric login failed', error);
+    }
+  }, [verifyPassword]);
+
+  const checkBiometricWeb = useCallback(async () => {
+    try {
+      const result = await NativeBiometric.isAvailable();
+      if (result.isAvailable) {
+        setIsBiometricAvailable(true);
+        try {
+          await NativeBiometric.getCredentials({ server: "mny_app" });
+          setHasStoredCredentials(true);
+          handleBiometricLoginWeb();
+        } catch {
+          setHasStoredCredentials(false);
+        }
+      }
+    } catch (error) {
+      console.log('Biometric not available', error);
+    }
+  }, [handleBiometricLoginWeb]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (isMobile) {
+        handleNativeBiometricLogin();
+      } else {
+        checkBiometricWeb();
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [isMobile, handleNativeBiometricLogin, checkBiometricWeb]);
+
+  const handleEnableBiometricWeb = async () => {
+    try {
+      await NativeBiometric.setCredentials({
+        username: "mny_user",
+        password: successPassword,
+        server: "mny_app"
+      });
+      setShowBiometricPrompt(false);
+      onUnlock(successPassword);
+    } catch (error) {
+      console.error('Failed to save biometric credentials', error);
+      onUnlock(successPassword);
     }
   };
 

@@ -1,6 +1,21 @@
-import React from 'react';
-import { Target, TrendingUp, PieChart, Briefcase, Activity, CheckCircle2, AlertTriangle, FileText, Sparkles, CreditCard, Building, Banknote } from 'lucide-react';
+import { Target, TrendingUp, PieChart, Activity, CheckCircle2, AlertTriangle, FileText, Sparkles, CreditCard, Building, Banknote } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart as RechartsPieChart, Pie } from 'recharts';
+
+const PieCustomTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const pData = payload[0].payload;
+    return (
+      <div className="bg-white border border-slate-100 p-3 rounded-xl shadow-xl text-slate-800">
+        <p className="font-bold flex items-center gap-2 text-sm">
+          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: pData.fill }}></span>
+          {pData.name}
+        </p>
+        <p className="text-sm mt-1">₹ {pData.inr.toLocaleString()} | QAR {pData.qar.toLocaleString()}</p>
+      </div>
+    );
+  }
+  return null;
+};
 
 const ReportCover = ({ data }) => (
   <div className="page-break-after min-h-full bg-white text-slate-900 flex flex-col items-center justify-center p-20 relative overflow-hidden">
@@ -52,12 +67,6 @@ const SectionHeader = ({ title, icon: Icon }) => (
 );
 
 const ExecutiveSummary = ({ data }) => {
-  const formatMoM = (val) => {
-    if (val === null || !data.isComparisonValid) return null;
-    if (val > 0) return <span className="text-xs font-bold text-slate-400 ml-2 bg-slate-200 px-2 py-1 rounded-full">+{val}% vs last mo</span>;
-    if (val < 0) return <span className="text-xs font-bold text-slate-400 ml-2 bg-slate-200 px-2 py-1 rounded-full">{val}% vs last mo</span>;
-    return <span className="text-xs font-bold text-slate-400 ml-2 bg-slate-200 px-2 py-1 rounded-full">No change</span>;
-  };
 
   return (
   <div className="page-break-after min-h-full bg-white text-slate-900 p-16">
@@ -148,22 +157,6 @@ const IncomeExpenseAnalysis = ({ data }) => {
 
   const pieData = Object.values(combinedCategoriesMap).sort((a, b) => b.plotValue - a.plotValue);
   const chartData = pieData.slice(0, 5); // Top 5 for the chart
-
-  const PieCustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-      const pData = payload[0].payload;
-      return (
-        <div className="bg-white border border-slate-100 p-3 rounded-xl shadow-xl text-slate-800">
-          <p className="font-bold flex items-center gap-2 text-sm">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: pData.fill }}></span>
-            {pData.name}
-          </p>
-          <p className="text-sm mt-1">₹ {pData.inr.toLocaleString()} | QAR {pData.qar.toLocaleString()}</p>
-        </div>
-      );
-    }
-    return null;
-  };
 
   const colors = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#06b6d4'];
 

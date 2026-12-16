@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, TrendingUp, Calendar, AlertTriangle, ArrowRight, Settings2 } from 'lucide-react';
 
@@ -121,7 +121,7 @@ const BudgetDrawer = ({ category, isOpen, onClose }) => {
                           <div className="text-xs opacity-60">Today, 2:30 PM</div>
                         </div>
                       </div>
-                      <div className="font-bold">-₹{Math.round(Math.random() * 500 + 100)}</div>
+                      <div className="font-bold">-₹{((i + 1) * 175) % 500 + 100}</div>
                     </div>
                   ))}
                   <button className="w-full text-center text-sm font-bold text-blue-500 py-2 hover:bg-blue-500/10 rounded-xl transition-colors flex items-center justify-center gap-2">

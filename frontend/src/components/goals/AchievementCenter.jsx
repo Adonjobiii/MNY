@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Award, Star, Zap, Flame, Trophy, Crown } from 'lucide-react';
 

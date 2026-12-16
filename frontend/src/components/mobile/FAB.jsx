@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, ArrowDownLeft, ArrowUpRight, Repeat, Target, X } from 'lucide-react';
+import { Plus, ArrowDownLeft, ArrowUpRight, Repeat, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const ACTIONS = [

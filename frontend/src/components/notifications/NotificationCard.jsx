@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { useNotifications } from '../../context/NotificationContext';
 import { 
@@ -31,7 +30,7 @@ const NotificationCard = ({ notification }) => {
     ai: <Sparkles size={20} />
   };
 
-  const { color, border, bg } = config[priority] || config.low;
+  const { color, bg } = config[priority] || config.low;
   const icon = icons[type] || <Bell size={20} />;
 
   // Calculate time ago

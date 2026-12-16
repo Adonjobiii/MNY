@@ -1,13 +1,8 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { BrainCircuit, Lightbulb, Clock, TrendingDown } from 'lucide-react';
 
-const GoalForecaster = ({ goals }) => {
+const GoalForecaster = () => {
   // Aggregate data for insights
-  const totalTarget = goals.reduce((sum, g) => sum + g.targetAmount, 0);
-  const totalSaved = goals.reduce((sum, g) => sum + g.savedAmount, 0);
-  const totalRemaining = totalTarget - totalSaved;
-
   // Mock AI insights based on the user's prompt
   const insights = [
     { id: 1, type: 'positive', text: 'You are ahead of schedule by ₹8,500 across all goals.', icon: <TrendingDown className="text-emerald-500" /> },

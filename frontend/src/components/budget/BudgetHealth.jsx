@@ -1,5 +1,4 @@
-import React from 'react';
-import { Target, AlertTriangle, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const BudgetHealth = ({ categories, totalBudget, totalSpent }) => {
@@ -18,9 +17,9 @@ const BudgetHealth = ({ categories, totalBudget, totalSpent }) => {
   
   score = Math.max(0, Math.min(Math.round(score), 100));
 
-  let statusColor = 'blue';
-  let StatusIcon = Target;
-  let statusText = 'Excellent';
+  let statusColor;
+  let StatusIcon;
+  let statusText;
   
   if (score < 40) {
     statusColor = 'red';

@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
-import { MessageSquare, X, Send, Bot, User, Sparkles, ChevronDown, Mic } from 'lucide-react';
+import { Send, Bot, Sparkles, ChevronDown, Mic } from 'lucide-react';
 
 const AIAssistant = () => {
   const [isOpen, setIsOpen] = useState(false);

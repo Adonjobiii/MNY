@@ -1,4 +1,3 @@
-import React from 'react';
 import BudgetCard from './BudgetCard';
 import { ShieldCheck, Eye, AlertTriangle, XOctagon } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';

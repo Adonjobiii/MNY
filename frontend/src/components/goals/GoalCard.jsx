@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, TrendingUp, Calendar, Target, Award } from 'lucide-react';
 import LiquidProgress from './LiquidProgress';
@@ -104,7 +104,7 @@ const GoalCard = ({ goal }) => {
         {/* Milestone Timeline */}
         <div className="pt-4 flex justify-between items-center relative">
           <div className="absolute left-0 right-0 h-0.5 bg-[var(--border)] top-1/2 -translate-y-1/2 -z-10"></div>
-          {milestones.map((m, i) => (
+          {milestones.map((m) => (
             <div key={m} className="flex flex-col items-center gap-2 bg-[var(--bg)] px-1">
               <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center z-10 ${progress >= m ? `bg-${color}-500 border-${color}-500 shadow-lg shadow-${color}-500/40` : 'bg-[var(--card)] border-[var(--border)]'}`}>
                 {progress >= m && <CheckCircle2 size={10} className="text-white" />}

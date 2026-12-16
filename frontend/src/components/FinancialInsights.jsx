@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { 
-  ArrowUpRight, ArrowDownRight, TrendingUp, TrendingDown, 
-  AlertCircle, DollarSign, Wallet, ArrowRight, Activity, 
-  ShoppingCart, Coffee, Plane, Film, Lightbulb, ShieldCheck
+  TrendingUp, TrendingDown, 
+  AlertCircle, ArrowRight, Activity, 
+  ShoppingCart, Lightbulb, ShieldCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 

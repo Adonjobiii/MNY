@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BottomSheet from './BottomSheet';
 import { ArrowDownLeft, ArrowUpRight, Repeat, Target, CheckCircle2 } from 'lucide-react';
 

@@ -8,7 +8,7 @@ export default function Analytics() {
   const [timeframe, setTimeframe] = useState('1M');
   const [selectedWeek, setSelectedWeek] = useState(1);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [selectedYear] = useState(new Date().getFullYear());
   const [transactions, setTransactions] = useState([]);
   const [displayCurrency, setDisplayCurrency] = useState('QAR');
 
@@ -27,7 +27,6 @@ export default function Analytics() {
 
   const processTimeData = (txs, tf) => {
     const grouped = {};
-    const now = new Date();
     
     if (tf === '1M') {
       const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();

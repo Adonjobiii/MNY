@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react
 import { Capacitor } from '@capacitor/core';
 import { 
   LayoutDashboard, CreditCard, PieChart, Target, TrendingUp, FileText, Sparkles, Settings,
-  Moon, Sun, Bell, Search, Plus, Briefcase
+  Moon, Sun, Search, Briefcase
 } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
@@ -25,7 +25,7 @@ import LockScreen from './components/LockScreen';
 // Offline queue management
 const OFFLINE_SYNC_QUEUE = 'OFFLINE_SYNC_QUEUE';
 
-export const syncOfflineQueue = async () => {
+const syncOfflineQueue = async () => {
   const queue = JSON.parse(localStorage.getItem(OFFLINE_SYNC_QUEUE) || '[]');
   if (queue.length === 0) return;
 
@@ -249,7 +249,7 @@ export default function App() {
   if (isCheckingAuth) return null; // Or a loading spinner
 
   if (isLocked) {
-    return <LockScreen onUnlock={(pw) => setIsLocked(false)} />;
+    return <LockScreen onUnlock={() => setIsLocked(false)} />;
   }
 
   return (
