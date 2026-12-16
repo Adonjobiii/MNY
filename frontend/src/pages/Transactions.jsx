@@ -438,8 +438,16 @@ export default function Transactions() {
     const baseAccount = tx.mode.startsWith('UPI (') && tx.mode.endsWith(')')
       ? tx.mode.slice(5, -1)
       : tx.mode;
-    const bal = getBalance(baseAccount);
-    const currency = (baseAccount.includes('Qatar') || tx.dueCurrency === 'QAR' || baseAccount.includes('QAR')) ? 'QAR ' : '₹';
+    const isQar = baseAccount.includes('Qatar') || tx.dueCurrency === 'QAR' || baseAccount.includes('QAR');
+    const currency = isQar ? 'QAR ' : '₹';
+    let bal;
+    if (baseAccount.startsWith('Dues')) {
+      bal = getDuesBalance(isQar ? 'QAR' : 'INR');
+    } else if (baseAccount.startsWith('Debt')) {
+      bal = getDebtBalance(isQar ? 'QAR' : 'INR');
+    } else {
+      bal = getBalance(baseAccount);
+    }
     return `${currency}${bal.toLocaleString()}`;
   };
 

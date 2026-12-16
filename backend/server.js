@@ -427,16 +427,7 @@ getDbConnection().then(database => {
         await processAutomatedTransaction(txDetailsFn(dateStr, monthName, targetDay));
       };
   
-      // Rule 1: ICICI Bank 1000 rupees SIP on 5th, 15th, 25th
-      await checkAndRunRule(5, (dateStr, monthName, day) => ({
-        date: dateStr, type: 'Expense', category: 'SIP', description: `Automated SIP Deduction - ${monthName} ${day}`, mode: 'ICICI Bank', amount: 1000, status: 'Completed'
-      }));
-      await checkAndRunRule(15, (dateStr, monthName, day) => ({
-        date: dateStr, type: 'Expense', category: 'SIP', description: `Automated SIP Deduction - ${monthName} ${day}`, mode: 'ICICI Bank', amount: 1000, status: 'Completed'
-      }));
-      await checkAndRunRule(25, (dateStr, monthName, day) => ({
-        date: dateStr, type: 'Expense', category: 'SIP', description: `Automated SIP Deduction - ${monthName} ${day}`, mode: 'ICICI Bank', amount: 1000, status: 'Completed'
-      }));
+      // Rule 1: ICICI Bank 1000 rupees SIP on 5th, 15th, 25th (Stopped)
   
       // Rule 2: South Indian Bank 228 rupees Pension on 1st
       await checkAndRunRule(1, (dateStr, monthName, day) => ({
