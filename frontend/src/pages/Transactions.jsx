@@ -20,7 +20,7 @@ export default function Transactions() {
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState('');
   const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
-  const [filters, setFilters] = useState({ type: 'All', category: 'All', startDate: '', endDate: '' });
+  const [filters, setFilters] = useState({ type: 'All', category: 'All', bank: 'All', sortBy: 'date_desc', startDate: '', endDate: '' });
   const [isAddModalOpen, setIsAddModalOpen] = useState(() => !!location.state?.openAddModal);
   const [selectedAccount, setSelectedAccount] = useState('icici');
   const [activeAccount, setActiveAccount] = useState('all');
@@ -389,6 +389,7 @@ export default function Transactions() {
 
     const matchType = filters.type === 'All' || tx.type === filters.type;
     const matchCategory = filters.category === 'All' || tx.category === filters.category;
+    const matchBank = filters.bank === 'All' || tx.mode === filters.bank || tx.mode === `UPI (${filters.bank})`;
     
     let matchDate = true;
     if (filters.startDate) {
@@ -398,7 +399,15 @@ export default function Transactions() {
       matchDate = matchDate && new Date(tx.date) <= new Date(filters.endDate);
     }
     
-    return matchSearch && matchAccount && matchType && matchCategory && matchDate;
+    return matchSearch && matchAccount && matchType && matchCategory && matchBank && matchDate;
+  }).sort((a, b) => {
+    if (filters.sortBy === 'bank_asc') {
+      return (a.mode || '').localeCompare(b.mode || '');
+    }
+    if (filters.sortBy === 'bank_desc') {
+      return (b.mode || '').localeCompare(a.mode || '');
+    }
+    return 0;
   });
 
   const getBalance = (accountName) => {
@@ -410,6 +419,16 @@ export default function Transactions() {
         if (tx.type === 'Debt') return acc - tx.amount;
         return acc;
       }, 0);
+  };
+
+  const getAccountBalanceForTx = (tx) => {
+    if (!tx.mode) return null;
+    const baseAccount = tx.mode.startsWith('UPI (') && tx.mode.endsWith(')')
+      ? tx.mode.slice(5, -1)
+      : tx.mode;
+    const bal = getBalance(baseAccount);
+    const currency = (baseAccount.includes('Qatar') || tx.dueCurrency === 'QAR' || baseAccount.includes('QAR')) ? 'QAR ' : '₹';
+    return `${currency}${bal.toLocaleString()}`;
   };
 
   const getDuesBalance = (currency) => {
@@ -579,7 +598,7 @@ export default function Transactions() {
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="font-bold">Filters</h3>
                   <button 
-                    onClick={() => setFilters({ type: 'All', category: 'All', startDate: '', endDate: '' })}
+                    onClick={() => setFilters({ type: 'All', category: 'All', bank: 'All', sortBy: 'date_desc', startDate: '', endDate: '' })}
                     className="text-xs text-blue-500 hover:underline"
                   >
                     Clear All
@@ -614,6 +633,33 @@ export default function Transactions() {
                       {allCategories.map(cat => (
                         <option key={cat} value={cat} className="text-black dark:text-white bg-white dark:bg-slate-900">{cat}</option>
                       ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs opacity-70 mb-1">Bank / Account</label>
+                    <select 
+                      value={filters.bank} 
+                      onChange={e => setFilters({...filters, bank: e.target.value})}
+                      className="w-full bg-black/5 dark:bg-white/5 border border-[var(--border)] rounded-lg px-3 py-2 text-sm outline-none appearance-none"
+                    >
+                      <option value="All" className="text-black dark:text-white bg-white dark:bg-slate-900">All Banks / Accounts</option>
+                      {accounts.filter(a => a.id !== 'upi').map(acc => (
+                        <option key={acc.id} value={acc.name} className="text-black dark:text-white bg-white dark:bg-slate-900">{acc.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs opacity-70 mb-1">Sort By</label>
+                    <select 
+                      value={filters.sortBy} 
+                      onChange={e => setFilters({...filters, sortBy: e.target.value})}
+                      className="w-full bg-black/5 dark:bg-white/5 border border-[var(--border)] rounded-lg px-3 py-2 text-sm outline-none appearance-none"
+                    >
+                      <option value="date_desc" className="text-black dark:text-white bg-white dark:bg-slate-900">Newest First</option>
+                      <option value="bank_asc" className="text-black dark:text-white bg-white dark:bg-slate-900">Bank (A to Z)</option>
+                      <option value="bank_desc" className="text-black dark:text-white bg-white dark:bg-slate-900">Bank (Z to A)</option>
                     </select>
                   </div>
 
@@ -693,7 +739,14 @@ export default function Transactions() {
                   </td>
                   <td className="p-4 text-sm opacity-80 whitespace-nowrap">{tx.mode}</td>
                   <td className={`p-4 font-bold text-right whitespace-nowrap ${tx.type === 'Income' ? 'text-green-500' : 'text-red-500'}`}>
-                    {tx.type === 'Income' ? '+' : '-'}{(tx.mode?.includes('Qatar') || tx.dueCurrency === 'QAR' || tx.mode?.includes('QAR')) ? 'QAR ' : '₹'}{tx.amount.toLocaleString()}
+                    <div>
+                      {tx.type === 'Income' ? '+' : '-'}{(tx.mode?.includes('Qatar') || tx.dueCurrency === 'QAR' || tx.mode?.includes('QAR')) ? 'QAR ' : '₹'}{tx.amount.toLocaleString()}
+                    </div>
+                    {tx.mode && (
+                      <div className="text-[11px] font-normal opacity-60 text-[var(--foreground)] mt-0.5">
+                        Bal: {getAccountBalanceForTx(tx)}
+                      </div>
+                    )}
                   </td>
                   <td className="p-4 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
