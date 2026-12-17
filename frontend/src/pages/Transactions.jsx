@@ -440,6 +440,59 @@ export default function Transactions() {
       }, 0);
   };
 
+  const getAccountKeyForTx = (tx) => {
+    if (!tx.mode) return null;
+    const baseAccount = tx.mode.startsWith('UPI (') && tx.mode.endsWith(')')
+      ? tx.mode.slice(5, -1)
+      : tx.mode;
+    const isQar = baseAccount.includes('Qatar') || tx.dueCurrency === 'QAR' || baseAccount.includes('QAR');
+    if (baseAccount.startsWith('Dues')) return `DUES_${isQar ? 'QAR' : 'INR'}`;
+    if (baseAccount.startsWith('Debt')) return `DEBT_${isQar ? 'QAR' : 'INR'}`;
+    return baseAccount;
+  };
+
+  // Compute chronological running balance per account/bucket
+  const runningBalances = {};
+  const runningTotals = {};
+  const chronologicalTxs = [...transactions].sort((a, b) => {
+    const dateDiff = new Date(a.date) - new Date(b.date);
+    if (dateDiff !== 0) return dateDiff;
+    return (a.id || 0) - (b.id || 0);
+  });
+
+  for (const tx of chronologicalTxs) {
+    const key = getAccountKeyForTx(tx);
+    if (!key) continue;
+    const prev = runningTotals[key] || 0;
+    let next = prev;
+
+    if (key.startsWith('DUES_')) {
+      if (tx.dueAction === 'add') next = prev + tx.amount;
+      else if (tx.dueAction === 'settle') next = prev - tx.amount;
+    } else if (key.startsWith('DEBT_')) {
+      if (tx.dueAction === 'settle') next = prev - tx.amount;
+      else next = prev + tx.amount;
+    } else {
+      if (tx.type === 'Income') next = prev + tx.amount;
+      else if (tx.type === 'Expense') next = prev - tx.amount;
+      else if (tx.type === 'Debt') {
+        if (tx.dueAction === 'settle') {
+          next = tx.includeInBalance ? prev + tx.amount : prev;
+        } else if (tx.dueAction === 'add' && tx.includeInBalance === false) {
+          next = prev;
+        } else {
+          next = prev - tx.amount;
+        }
+      } else if (tx.type === 'Dues' && tx.includeInBalance) {
+        if (tx.dueAction === 'add') next = prev - tx.amount;
+        else if (tx.dueAction === 'settle') next = prev + tx.amount;
+      }
+    }
+
+    runningTotals[key] = next;
+    runningBalances[tx.id || tx._id] = next;
+  }
+
   const getAccountBalanceForTx = (tx) => {
     if (!tx.mode) return null;
     const baseAccount = tx.mode.startsWith('UPI (') && tx.mode.endsWith(')')
@@ -447,13 +500,16 @@ export default function Transactions() {
       : tx.mode;
     const isQar = baseAccount.includes('Qatar') || tx.dueCurrency === 'QAR' || baseAccount.includes('QAR');
     const currency = isQar ? 'QAR ' : '₹';
-    let bal;
-    if (baseAccount.startsWith('Dues')) {
-      bal = getDuesBalance(isQar ? 'QAR' : 'INR');
-    } else if (baseAccount.startsWith('Debt')) {
-      bal = getDebtBalance(isQar ? 'QAR' : 'INR');
-    } else {
-      bal = getBalance(baseAccount);
+    const txId = tx.id || tx._id;
+    let bal = runningBalances[txId];
+    if (bal === undefined) {
+      if (baseAccount.startsWith('Dues')) {
+        bal = getDuesBalance(isQar ? 'QAR' : 'INR');
+      } else if (baseAccount.startsWith('Debt')) {
+        bal = getDebtBalance(isQar ? 'QAR' : 'INR');
+      } else {
+        bal = getBalance(baseAccount);
+      }
     }
     return `${currency}${bal.toLocaleString()}`;
   };
