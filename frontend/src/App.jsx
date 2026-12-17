@@ -112,10 +112,10 @@ function Sidebar() {
   return (
     <div className="w-64 glass h-screen fixed left-0 top-0 flex flex-col hidden md:flex border-r border-[var(--border)] z-10">
       <div className="p-6 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/30">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-violet-600 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-500/25">
           T
         </div>
-        <span className="font-bold text-xl tracking-tight bg-gradient-to-r from-blue-500 to-purple-500 text-transparent bg-clip-text">TrackMyMNY</span>
+        <span className="font-bold text-xl tracking-tight bg-gradient-to-r from-emerald-400 to-violet-400 text-transparent bg-clip-text">TrackMyMNY</span>
       </div>
       
       <nav className="flex-1 px-4 py-6 space-y-2">
