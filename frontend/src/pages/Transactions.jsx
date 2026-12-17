@@ -452,7 +452,7 @@ export default function Transactions() {
   };
 
   // Compute chronological running balance per account/bucket
-  const runningBalances = {};
+  const runningBalances = new WeakMap();
   const runningTotals = {};
   const chronologicalTxs = [...transactions].sort((a, b) => {
     const dateDiff = new Date(a.date) - new Date(b.date);
@@ -490,7 +490,7 @@ export default function Transactions() {
     }
 
     runningTotals[key] = next;
-    runningBalances[tx.id || tx._id] = next;
+    runningBalances.set(tx, next);
   }
 
   const getAccountBalanceForTx = (tx) => {
@@ -500,8 +500,7 @@ export default function Transactions() {
       : tx.mode;
     const isQar = baseAccount.includes('Qatar') || tx.dueCurrency === 'QAR' || baseAccount.includes('QAR');
     const currency = isQar ? 'QAR ' : '₹';
-    const txId = tx.id || tx._id;
-    let bal = runningBalances[txId];
+    let bal = runningBalances.get(tx);
     if (bal === undefined) {
       if (baseAccount.startsWith('Dues')) {
         bal = getDuesBalance(isQar ? 'QAR' : 'INR');
