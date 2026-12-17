@@ -411,11 +411,18 @@ export default function Transactions() {
   });
 
   const getBalance = (accountName) => {
+    const isQarAccount = accountName.includes('Qatar');
+    const isQarTx = (t) => t.mode?.includes('Qatar') || t.dueCurrency === 'QAR' || t.mode?.includes('QAR');
+
     return transactions
-      .filter(tx => tx.mode === accountName || tx.mode === `UPI (${accountName})`)
+      .filter(tx =>
+        tx.mode === accountName ||
+        tx.mode === `UPI (${accountName})` ||
+        (tx.type === 'Debt' && (isQarAccount ? isQarTx(tx) : !isQarTx(tx)))
+      )
       .reduce((acc, tx) => {
-        if (tx.type === 'Income') return acc + tx.amount;
-        if (tx.type === 'Expense') return acc - tx.amount;
+        if (tx.type === 'Income' && (tx.mode === accountName || tx.mode === `UPI (${accountName})`)) return acc + tx.amount;
+        if (tx.type === 'Expense' && (tx.mode === accountName || tx.mode === `UPI (${accountName})`)) return acc - tx.amount;
         if (tx.type === 'Debt') {
           if (tx.dueAction === 'settle') {
             return tx.includeInBalance ? acc + tx.amount : acc;
@@ -423,9 +430,9 @@ export default function Transactions() {
           if (tx.dueAction === 'add' && tx.includeInBalance === false) {
             return acc;
           }
-          return acc - tx.amount;
+          return acc - tx.amount; // legacy or includeInBalance=true
         }
-        if (tx.type === 'Dues' && tx.includeInBalance) {
+        if (tx.type === 'Dues' && tx.includeInBalance && (tx.mode === accountName || tx.mode === `UPI (${accountName})`)) {
           if (tx.dueAction === 'add') return acc - tx.amount;
           if (tx.dueAction === 'settle') return acc + tx.amount;
         }
